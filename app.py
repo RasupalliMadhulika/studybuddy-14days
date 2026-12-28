@@ -11,8 +11,9 @@ from langchain_core.messages import (
 )
 
 from studybuddy.llm import get_llm
-from studybuddy.chains import study_chain, make_flashcards
-
+from studybuddy.chains import study_chain, make_flashcards, summarise_chain
+from studybuddy.loaders import load_all
+from studybuddy.document import read_document, summarize_document
 
 # PAGE CONFIGURATION
 
@@ -71,6 +72,10 @@ if "mode" not in st.session_state:
 # SIDEBAR
 
 st.sidebar.title("📚 StudyBuddy Menu")
+uploaded_file = st.sidebar.file_uploader(
+    "📂 Upload your study document",
+    type=["pdf", "txt"]
+)
 
 topic = st.sidebar.text_input(
     "Enter your study topic",
@@ -87,30 +92,77 @@ with col1:
 
 with col2:
     flashcards_clicked = st.button("Flashcards", use_container_width=True)
+# DOCUMENT SUMMARIZATION
 
 
-# EXPLAIN MODE
+if uploaded_file is not None:
 
-if explain_clicked:
+    st.subheader("📄 Document Summarization")
 
-    if topic.strip():
-        st.session_state.mode = "Explain"
+    if st.button("Summarize Document"):
 
         try:
-            with st.spinner("Preparing explanation..."):
-                result = study_chain.invoke({
-                    "level": "beginner",
-                    "topic": topic.strip()
-                })
-                st.session_state.explanation = result
+            with st.spinner("Reading and summarizing your document..."):
+
+                document_text = read_document(uploaded_file)
+
+                if document_text.strip():
+
+                    summary = summarize_document(document_text)
+
+                    st.session_state.summary = summary
+
+                else:
+                    st.warning("No readable text found.")
 
         except Exception as e:
             st.error(f"Error: {e}")
 
-    else:
-        st.sidebar.warning("Please enter a topic!")
+    # Display summary
+
+    if "summary" in st.session_state:
+        st.markdown("### 📝 Summary")
+        st.write(st.session_state.summary)
+# DAY 8: SUMMARISE MY NOTES
+
+st.subheader("📚 Summarise my notes")
+
+if st.button("Summarise my notes"):
+
+    try:
+        with st.spinner("Loading and summarising your notes..."):
+
+            documents = load_all("data")
+
+            if not documents:
+                st.warning("No PDF or TXT files found in data folder.")
+
+            else:
+                summaries = []
+
+                for doc in documents:
+
+                    summary = summarise_chain.invoke({
+                        "text": doc.page_content
+                    })
+
+                    summaries.append({
+                        "source": doc.metadata.get("source", "Unknown"),
+                        "summary": summary
+                    })
+
+                st.session_state.notes_summaries = summaries
+
+    except Exception as e:
+        st.error(f"Error: {e}")
 
 
+if "notes_summaries" in st.session_state:
+
+    for item in st.session_state.notes_summaries:
+
+        st.markdown(f"### 📄 {item['source']}")
+        st.write(item["summary"])
 # FLASHCARDS MODE
 
 if flashcards_clicked:

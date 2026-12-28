@@ -1,0 +1,15 @@
+# Artificial Intelligence Notes
+
+Artificial Intelligence (AI) is a branch of computer science that focuses on creating machines that can perform tasks that normally require human intelligence.
+
+Machine Learning (ML) is a part of AI that allows computers to learn from data and improve their performance without being explicitly programmed for every task.
+
+Deep Learning is a subset of Machine Learning that uses artificial neural networks with multiple layers.
+
+Generative AI is a type of AI that can create new content such as text, images, audio, and code.
+
+Large Language Models (LLMs) are AI models trained on large amounts of text data. They can understand and generate human-like text.
+
+Applications of AI include healthcare, education, banking, transportation, and cybersecurity.
+
+AI helps automate tasks, improve decision-making, and solve complex problems.

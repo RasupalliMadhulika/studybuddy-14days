@@ -26,6 +26,32 @@ study_chain = (
     | llm
     | StrOutputParser()
 )
+
+# DAY 8: Document Summarization Chain
+
+summarise_prompt = ChatPromptTemplate.from_template(
+    """
+    Summarise the following study material in simple English.
+
+    Include:
+    - Important headings
+    - Key concepts
+    - Important definitions
+    - Main points
+
+    Study material:
+    {text}
+    """
+)
+
+summarise_chain = (
+    summarise_prompt
+    | llm
+    | StrOutputParser()
+)
+
+
+
 # DAY 5: Flashcard Generation
 
 def make_flashcards(topic):
