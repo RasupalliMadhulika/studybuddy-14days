@@ -7,3 +7,9 @@ pypdf
 langchain-community
 langchain-text-splitters
 beautifulsoup4
+
+langchain-chroma
+chromadb
+sentence-transformers
+
+langchain-huggingface

@@ -14,6 +14,7 @@ from studybuddy.llm import get_llm
 from studybuddy.chains import study_chain, make_flashcards, summarise_chain
 from studybuddy.loaders import load_all
 from studybuddy.document import read_document, summarize_document
+from studybuddy.rag import create_vector_store, ask_question
 
 # PAGE CONFIGURATION
 
@@ -123,6 +124,60 @@ if uploaded_file is not None:
     if "summary" in st.session_state:
         st.markdown("### 📝 Summary")
         st.write(st.session_state.summary)
+
+# DAY 9: CHAT WITH YOUR DOCUMENTS
+
+st.divider()
+st.subheader("📚 Chat with Your Documents")
+
+st.write(
+    "Ask questions based on your PDF and TXT study materials."
+)
+
+if st.button("Build / Update Knowledge Base"):
+
+    try:
+        with st.spinner("Processing your study documents..."):
+            vector_store = create_vector_store()
+
+        st.success("Knowledge base created successfully!")
+
+    except Exception as e:
+        st.error(f"Error creating knowledge base: {e}")
+
+
+document_question = st.text_input(
+    "Ask a question about your documents",
+    placeholder="Example: What is Artificial Intelligence?"
+)
+
+if st.button("Get Answer"):
+
+    if document_question.strip():
+
+        try:
+            with st.spinner("Searching your documents..."):
+
+                answer, sources = ask_question(
+                    document_question.strip()
+                )
+
+            st.markdown("### Answer")
+            st.write(answer)
+
+            st.markdown("### Retrieved Sources")
+
+            for doc in sources:
+                st.write(
+                    f"- {doc.metadata.get('source', 'Unknown source')}"
+                )
+
+        except Exception as e:
+            st.error(f"Error: {e}")
+
+    else:
+        st.warning("Please enter a question.")
+
 # DAY 8: SUMMARISE MY NOTES
 
 st.subheader("📚 Summarise my notes")
