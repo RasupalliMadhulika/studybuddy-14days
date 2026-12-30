@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 memory.json
 personal_facts.json
+data/chroma_db/
