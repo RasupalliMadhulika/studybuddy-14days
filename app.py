@@ -127,27 +127,29 @@ if uploaded_file is not None:
 
 # DAY 9: CHAT WITH YOUR DOCUMENTS
 
+# DAY 11: ASK MY NOTES
+
 st.divider()
-st.subheader("📚 Chat with Your Documents")
+st.subheader("📚 Ask My Notes")
 
 st.write(
-    "Ask questions based on your PDF and TXT study materials."
+    "Ask questions from your study documents and get answers with source references."
 )
 
 if st.button("Build / Update Knowledge Base"):
 
     try:
-        with st.spinner("Processing your study documents..."):
-            vector_store = create_vector_store()
+        with st.spinner("Checking your study documents..."):
+            create_vector_store()
 
-        st.success("Knowledge base created successfully!")
+        st.success("Knowledge base is ready!")
 
     except Exception as e:
         st.error(f"Error creating knowledge base: {e}")
 
 
 document_question = st.text_input(
-    "Ask a question about your documents",
+    "Ask a question about your notes",
     placeholder="Example: What is Artificial Intelligence?"
 )
 
@@ -156,7 +158,7 @@ if st.button("Get Answer"):
     if document_question.strip():
 
         try:
-            with st.spinner("Searching your documents..."):
+            with st.spinner("Searching your notes..."):
 
                 answer, sources = ask_question(
                     document_question.strip()
@@ -165,12 +167,34 @@ if st.button("Get Answer"):
             st.markdown("### Answer")
             st.write(answer)
 
-            st.markdown("### Retrieved Sources")
+            with st.expander("📚 View Sources"):
 
-            for doc in sources:
-                st.write(
-                    f"- {doc.metadata.get('source', 'Unknown source')}"
-                )
+                seen_sources = set()
+
+                for doc in sources:
+
+                    source = doc.metadata.get(
+                        "source", "Unknown source"
+                    )
+
+                    page = doc.metadata.get("page_label")
+
+                    if page is None and doc.metadata.get("page") is not None:
+                        page = int(doc.metadata["page"]) + 1
+
+                    page_text = (
+                        f"Page {page}"
+                        if page is not None
+                        else "Page not available"
+                    )
+
+                    source_name = source.replace("\\", "/").split("/")[-1]
+
+                    key = (source_name, page_text)
+
+                    if key not in seen_sources:
+                        st.write(f"- **{source_name}** — {page_text}")
+                        seen_sources.add(key)
 
         except Exception as e:
             st.error(f"Error: {e}")
